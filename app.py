@@ -1,13 +1,10 @@
 # app.py
 from inventory import inventory
+from utils.helpers import highest_stock_item, lowest_stock_item
 
 def calculate_total_value(data: list[dict]) -> float:
-    total = 0.0
-    for item in data:
-        total += int(item["quantity"]) * float(item["price"])
-    return total
+    return sum(int(item["quantity"]) * float(item["price"]) for item in data)
 
-# Perfective Maintenance: Advanced stock logic
 def calculate_average_price(data: list[dict]) -> float:
     if not data:
         return 0.0
@@ -23,4 +20,11 @@ if __name__ == "__main__":
     print("=" * 55)
     print(f"Total Portfolio Value:  ${calculate_total_value(inventory):.2f}")
     print(f"Average Unit Price:     ${calculate_average_price(inventory):.2f}")
+
+    # Display refactored helpers data output
+    hi = highest_stock_item(inventory)
+    lo = lowest_stock_item(inventory)
+    if hi and lo:
+        print(f"Highest Stock Item:     {hi['item_name']} ({hi['quantity']} units)")
+        print(f"Lowest Stock Item:      {lo['item_name']} ({lo['quantity']} units)")
     print("=" * 55)
