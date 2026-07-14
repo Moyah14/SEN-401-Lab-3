@@ -1,15 +1,16 @@
+# app.py
 from inventory import inventory
 
-def calculate_total_value(data):
-    # Unsafe iteration will raise TypeError on string multiplication 
-    # and fail to validate negative financial quantities
-    total = 0
+# Adaptive Maintenance: Python 
+def calculate_total_value(data: list[dict]) -> float:
+    total = 0.0
     for item in data:
-        total += item["quantity"] * item["price"]
+        qty = int(item["quantity"])
+        price = float(item["price"])
+        total += qty * price
     return total
 
 if __name__ == "__main__":
-    print("--- Initial Stock Calculation ---")
     for item in inventory:
         print(f"{item['item_name']}: quantity={item['quantity']}, price={item['price']}")
-    print("Total Value:", calculate_total_value(inventory))
+    print("Total Inventory Value:", calculate_total_value(inventory))
