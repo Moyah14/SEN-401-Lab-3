@@ -1,0 +1,9 @@
+# Lab 4 – Docker Compose (app + persistent SQLite volume)
+services:
+  inventory-app:
+    build: .
+    container_name: sen401-inventory-app
+    volumes:
+      - ./database:/app/database
+    working_dir: /app
+    command: ["python", "app.py"]
