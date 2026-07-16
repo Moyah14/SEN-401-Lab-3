@@ -1,30 +1,37 @@
-# app.py
-from inventory import inventory
-from utils.helpers import highest_stock_item, lowest_stock_item
+"""
+Module: app.py
+Purpose: Lab 4 entry point — migrates Lab 3 data to SQLite and prints stock reports.
+"""
 
-def calculate_total_value(data: list[dict]) -> float:
-    return sum(int(item["quantity"]) * float(item["price"]) for item in data)
+from __future__ import annotations
 
-def calculate_average_price(data: list[dict]) -> float:
-    if not data:
-        return 0.0
-    return sum(float(item["price"]) for item in data) / len(data)
+from controllers import (
+    calculate_average_price,
+    calculate_total_value,
+    format_inventory_table,
+)
+from models import fetch_all_items, migrate_from_inventory_module
+from utils import highest_stock_item, lowest_stock_item
 
-if __name__ == "__main__":
-    print("=" * 55)
-    print(f"{'ITEM NAME':<15} | {'QTY':<8} | {'UNIT PRICE ($)':<14} | {'VAL ($)':<10}")
-    print("=" * 55)
-    for item in inventory:
-        val = int(item["quantity"]) * float(item["price"])
-        print(f"{item['item_name']:<15} | {item['quantity']:<8} | {item['price']:<14.2f} | {val:<10.2f}")
-    print("=" * 55)
-    print(f"Total Portfolio Value:  ${calculate_total_value(inventory):.2f}")
-    print(f"Average Unit Price:     ${calculate_average_price(inventory):.2f}")
 
-    # Display refactored helpers data output
-    hi = highest_stock_item(inventory)
-    lo = lowest_stock_item(inventory)
+def main() -> None:
+    """Migrate seed data, load inventory from SQLite, and print the report."""
+    migrate_from_inventory_module()
+    items = fetch_all_items()
+
+    for line in format_inventory_table(items):
+        print(line)
+
+    print(f"Total Portfolio Value:  ${calculate_total_value(items):.2f}")
+    print(f"Average Unit Price:     ${calculate_average_price(items):.2f}")
+
+    hi = highest_stock_item(items)
+    lo = lowest_stock_item(items)
     if hi and lo:
         print(f"Highest Stock Item:     {hi['item_name']} ({hi['quantity']} units)")
         print(f"Lowest Stock Item:      {lo['item_name']} ({lo['quantity']} units)")
     print("=" * 55)
+
+
+if __name__ == "__main__":
+    main()
